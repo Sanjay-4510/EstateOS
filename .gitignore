@@ -1,0 +1,49 @@
+# Dependencies
+node_modules/
+frontend/node_modules/
+
+# Build output
+dist/
+frontend/dist/
+build/
+
+# Python environments
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+npm-debug.log*
+
+# Local databases and private backups
+*.db
+*.sqlite3
+*.sqlite
+*.bak
+
+# IDE and operating system
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Test and coverage output
+.coverage
+htmlcov/
+.pytest_cache/
+
+# Temporary files
+*.tmp
+build-errors.txt
+# Temporary logs and backup source files
+ai-backend/onnx_export_log.txt
+*.backup
+*.backup.*
+*.backup.tsx

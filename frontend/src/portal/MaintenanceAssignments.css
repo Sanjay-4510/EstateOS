@@ -1,0 +1,163 @@
+
+.mx-page {
+  padding: 30px;
+  color: #294335;
+}
+
+.mx-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 26px;
+  gap: 16px;
+}
+
+.mx-eyebrow {
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: #819184;
+  font-weight: 700;
+}
+
+.mx-header h1 {
+  font-size: 29px;
+  margin: 9px 0;
+}
+
+.mx-header p,
+.mx-hint {
+  color: #849087;
+  font-size: 13px;
+}
+
+.mx-refresh,
+.mx-form button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #294b3a;
+  color: white;
+  border: 0;
+  border-radius: 7px;
+  padding: 11px 16px;
+  cursor: pointer;
+}
+
+.mx-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 15px;
+  margin-bottom: 22px;
+}
+
+.mx-stats > div,
+.mx-panel {
+  background: #fffefa;
+  border: 1px solid #e8e8df;
+  border-radius: 10px;
+  padding: 21px;
+}
+
+.mx-stats span {
+  display: block;
+  color: #849087;
+  font-size: 12px;
+}
+
+.mx-stats strong {
+  display: block;
+  font-size: 27px;
+  margin-top: 9px;
+}
+
+.mx-panel {
+  margin-bottom: 20px;
+}
+
+.mx-panel h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 17px;
+  margin: 0 0 20px;
+}
+
+.mx-form {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 14px;
+  align-items: end;
+}
+
+.mx-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.mx-form select,
+.mx-table select {
+  padding: 11px;
+  border: 1px solid #e1e5dc;
+  border-radius: 6px;
+  background: white;
+  color: #294335;
+}
+
+.mx-form button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.mx-table-wrap {
+  overflow-x: auto;
+}
+
+.mx-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 12px;
+}
+
+.mx-table th,
+.mx-table td {
+  padding: 14px 12px;
+  border-bottom: 1px solid #edf0e9;
+}
+
+.mx-table th {
+  color: #829087;
+  font-weight: 600;
+}
+
+.mx-error {
+  background: #fff0ed;
+  color: #a33b2d;
+  padding: 12px;
+  margin-bottom: 18px;
+  border-radius: 7px;
+}
+
+@media (max-width: 800px) {
+  .mx-form {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .mx-page {
+    padding: 17px;
+  }
+
+  .mx-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .mx-stats {
+    grid-template-columns: 1fr;
+  }
+}

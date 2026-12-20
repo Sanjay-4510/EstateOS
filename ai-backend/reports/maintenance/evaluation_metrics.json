@@ -1,0 +1,20 @@
+{
+    "precision": 0.628158844765343,
+    "recall": 0.90625,
+    "f1_score": 0.7420042643923241,
+    "roc_auc": 0.9704813934178743,
+    "threshold": 0.5636161197813461,
+    "validation_f1": 0.7416666666661866,
+    "test_samples": 2400,
+    "confusion_matrix": [
+        [
+            2105,
+            103
+        ],
+        [
+            18,
+            174
+        ]
+    ],
+    "dataset_type": "synthetic"
+}

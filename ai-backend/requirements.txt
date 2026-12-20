@@ -1,0 +1,23 @@
+
+# API
+fastapi==0.115.12
+uvicorn[standard]==0.34.2
+pydantic==2.11.4
+
+# Machine Learning
+scikit-learn==1.6.1
+numpy==2.2.5
+pandas==2.2.3
+scipy==1.15.3
+
+# Model persistence
+joblib==1.5.0
+
+# ONNX export and inference
+skl2onnx==1.18.0
+onnx==1.17.0
+onnxruntime==1.21.0
+
+# Validation and reporting
+pytest==8.3.5
+httpx==0.28.1
