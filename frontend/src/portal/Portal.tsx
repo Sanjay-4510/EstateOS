@@ -2,6 +2,8 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import DigitalTwin, { type DigitalTwinTicketInput } from "./DigitalTwin";
 import Announcements from "./Announcements";
+import RentManagement from "./RentManagement";
+import RentPayments from "./RentPayments";
 import BuildingRegistration from "./BuildingRegistration";
 import Documents from "./Documents";
 import Energy from "./Energy";
@@ -56,7 +58,7 @@ type Page =
   | "Resource Intelligence" | "Water AI" | "Water Analytics"
   | "Predictive Maintenance" | "Maintenance Analytics"
   | "Technician Directory" | "Maintenance Assignments"
-  | "Announcements" | "Payments" | "Maintenance" | "Documents"
+  | "Announcements" | "Payments" | "Rent Payments" | "Rent Management" | "Maintenance" | "Documents"
   | "Enquiries" | "Tenants" | "Buildings" | "Residents"
   | "Visitors" | "Amenities" | "Energy" | "Analytics" | "Settings";
 
@@ -103,7 +105,7 @@ const roleLabels: Record<Role, string> = {
 
 const roleMenus: Record<Role, Page[]> = {
   tenant: [
-    "Overview", "My Properties", "Property Matchmaker", "Digital Twin", "Payments",
+    "Overview", "My Properties", "Property Matchmaker", "Digital Twin", "Rent Management", "Payments", "Rent Payments",
     "Maintenance", "Technician Directory", "Maintenance Analytics",
     "Predictive Maintenance", "Announcements", "Documents", "Amenities", "Settings",
   ],
@@ -111,7 +113,7 @@ const roleMenus: Record<Role, Page[]> = {
     "Overview", "My Properties", "Property Matchmaker", "Buildings", "Residents", "Visitors",
     "Digital Twin", "Property Health", "Digital Property Passport",
     "Community Simulator", "Energy", "Resource Intelligence", "Water AI", "Water Analytics", "Enquiries",
-    "Tenants", "Payments", "Maintenance", "Technician Directory",
+    "Tenants", "Rent Management", "Payments", "Rent Payments", "Maintenance", "Technician Directory",
     "Maintenance Analytics", "Maintenance Assignments",
     "Predictive Maintenance", "Announcements", "Documents", "Analytics", "Settings",
   ],
@@ -142,6 +144,8 @@ const menuIcons: Record<Page, typeof Home> = {
   "Maintenance Assignments": ClipboardList,
   Announcements: Megaphone,
   Payments: Wallet,
+  "Rent Payments": CreditCard,
+  "Rent Management": FileText,
   Maintenance: Wrench,
   Documents: FileText,
   Enquiries: Users,
@@ -504,26 +508,33 @@ const addConfigs: Record<Role, Partial<Record<Page, AddConfig>>> = {
       ],
     },
 
-    Payments: {
-      button: "Record Payment",
-      title: "Record a payment",
-      category: "Payment",
-      fields: [
-        { name: "tenant", label: "Tenant name", required: true },
-        { name: "property", label: "Property / unit", required: true },
-        { name: "amount", label: "Amount (₹)", type: "number", required: true },
-        {
-          name: "paymentType",
-          label: "Payment type",
-          type: "select",
-          options: ["Rent", "Security deposit", "Maintenance", "Other"],
-          required: true,
-        },
-        { name: "date", label: "Payment date", type: "date", required: true },
-        { name: "reference", label: "Transaction reference" },
-      ],
+ Payments: {
+  button: "Add Rent / Payment",
+  title: "Manage rent and payments",
+  category: "Payment",
+  fields: [
+    { name: "tenant", label: "Tenant name", required: true },
+    { name: "property", label: "Property / unit", required: true },
+    { name: "amount", label: "Amount (₹)", type: "number", required: true },
+    {
+      name: "paymentType",
+      label: "Payment type",
+      type: "select",
+      options: ["Monthly rent", "Security deposit", "Maintenance", "Other"],
+      required: true,
     },
-
+    { name: "billingPeriod", label: "Billing month", required: true },
+    { name: "date", label: "Due date", type: "date", required: true },
+    {
+      name: "paymentStatus",
+      label: "Payment status",
+      type: "select",
+      options: ["Pending", "Paid", "Overdue"],
+      required: true,
+    },
+    { name: "reference", label: "Transaction reference" },
+  ],
+},
     Maintenance: {
       button: "Create Work Order",
       title: "Create a maintenance work order",
@@ -694,6 +705,8 @@ const allowedCategories: Record<Page, string[]> = {
   "Maintenance Assignments": [],
   Announcements: [],
   Payments: ["Payment"],
+  "Rent Management": [],
+  "Rent Payments": [],
   Maintenance: ["Maintenance"],
   Documents: ["Document"],
   Enquiries: ["Enquiry"],
@@ -1632,6 +1645,8 @@ function ModulePage({
   const descriptions: Partial<Record<Page, string>> = {
     "My Properties": "A considered view of the spaces connected to your account.",
     Payments: "Track rent, payments and financial activity.",
+    "Rent Payments": "Track monthly rent dues and payment history.",
+    "Rent Management": "Manage rental agreements, lease dates and rent terms.",
     Maintenance: "Keep maintenance requests and work orders moving.",
     Documents: "Your property documents, organised in one place.",
     Enquiries: "Stay on top of prospective tenant conversations.",
@@ -1776,7 +1791,27 @@ function ModulePage({
         </div>
       </div>
     );
-  }
+  }const paymentRecords = records.filter(
+  (record) => record.category === "Payment"
+);
+
+const getAmount = (record: RecordItem) =>
+  Number((record.amount || "0").replace(/[^\d.]/g, "")) || 0;
+
+const totalPaid = paymentRecords
+  .filter((record) => record.status.toLowerCase() === "paid")
+  .reduce((sum, record) => sum + getAmount(record), 0);
+
+const totalPending = paymentRecords
+  .filter((record) => record.status.toLowerCase() === "pending")
+  .reduce((sum, record) => sum + getAmount(record), 0);
+
+const totalOverdue = paymentRecords
+  .filter((record) => record.status.toLowerCase() === "overdue")
+  .reduce((sum, record) => sum + getAmount(record), 0);
+
+const formatRupees = (amount: number) =>
+  `₹${amount.toLocaleString("en-IN")}`;
 
   const addConfig = getAddConfig(role, page);
 
@@ -1792,6 +1827,26 @@ function ModulePage({
         title={page}
         subtitle={descriptions[page] || "Manage your property workspace."}
       />
+
+      {page === "Payments" && (
+        <div className="estate-analytics-grid">
+          <div className="estate-analytics-card">
+            <span>Total paid</span>
+            <strong>{formatRupees(totalPaid)}</strong>
+            <small>Successfully recorded payments</small>
+          </div>
+          <div className="estate-analytics-card">
+            <span>Pending amount</span>
+            <strong>{formatRupees(totalPending)}</strong>
+            <small>Awaiting payment</small>
+          </div>
+          <div className="estate-analytics-card">
+            <span>Overdue amount</span>
+            <strong>{formatRupees(totalOverdue)}</strong>
+            <small>Past-due payments</small>
+          </div>
+        </div>
+      )}
 
       <div className="estate-module-toolbar">
         <div className="estate-search-box">
@@ -2359,7 +2414,7 @@ export default function Portal({ onExit }: PortalProps) {
       status:
         previous?.status ||
         (config.category === "Payment"
-          ? "Paid"
+          ? (formValues.paymentStatus || "Pending")
           : config.category === "Document"
             ? "Available"
             : config.category === "Property" || config.category === "Amenity"
@@ -2368,7 +2423,7 @@ export default function Portal({ onExit }: PortalProps) {
                 ? "Active"
                 : "New"),
       category: config.category,
-      date: previous?.date || today(),
+     date: formValues.date || previous?.date || today(),
       ...(amountValue
         ? { amount: `₹${Number(amountValue).toLocaleString("en-IN")}` }
         : {}),
@@ -2961,6 +3016,10 @@ export default function Portal({ onExit }: PortalProps) {
           <Documents role={user.role} />
         ) : page === "Announcements" && user ? (
           <Announcements role={user.role} />
+        ) : page === "Rent Payments" && user ? (
+          <RentPayments role={user.role} />
+        ) : page === "Rent Management" && user ? (
+          <RentManagement role={user.role} />
         ) : (
           <ModulePage
             page={page}
@@ -3026,6 +3085,16 @@ export default function Portal({ onExit }: PortalProps) {
                 <span>Amount</span>
                 <strong>{detail.amount}</strong>
               </div>
+            )}
+
+            {detail.category === "Payment" && (
+              <button
+                type="button"
+                className="estate-primary-button"
+                onClick={() => window.print()}
+              >
+                <FileText size={17} /> Print Payment Receipt
+              </button>
             )}
 
             <label>Update status</label>
@@ -3266,3 +3335,10 @@ export default function Portal({ onExit }: PortalProps) {
     </div>
   );
 }
+
+
+
+
+
+
+
