@@ -1,4 +1,4 @@
-
+﻿
 import {
   useMemo,
   useState,
@@ -6,6 +6,7 @@ import {
 } from "react";
 
 import Portal from "./portal/Portal";
+import { submitPropertyEnquiry } from "./lib/enquiries";
 
 import {
   ArrowRight,
@@ -46,7 +47,7 @@ const properties: Property[] = [
     id: 1,
     title: "The Residences at Whitefield",
     location: "Whitefield, Bengaluru",
-    price: "₹1.42 Cr",
+    price: "â‚¹1.42 Cr",
     type: "Apartment",
     beds: 3,
     baths: 3,
@@ -59,9 +60,9 @@ const properties: Property[] = [
   },
   {
     id: 2,
-    title: "Casa Verde — Garden Living",
+    title: "Casa Verde â€” Garden Living",
     location: "Sarjapur Road, Bengaluru",
-    price: "₹92 L",
+    price: "â‚¹92 L",
     type: "Apartment",
     beds: 2,
     baths: 2,
@@ -76,7 +77,7 @@ const properties: Property[] = [
     id: 3,
     title: "The Arbour Private Villas",
     location: "Devanahalli, Bengaluru",
-    price: "₹2.35 Cr",
+    price: "â‚¹2.35 Cr",
     type: "Villa",
     beds: 4,
     baths: 4,
@@ -91,7 +92,7 @@ const properties: Property[] = [
     id: 4,
     title: "The Palm Residence",
     location: "Indiranagar, Bengaluru",
-    price: "₹1.18 Cr",
+    price: "â‚¹1.18 Cr",
     type: "Apartment",
     beds: 3,
     baths: 2,
@@ -106,7 +107,7 @@ const properties: Property[] = [
     id: 5,
     title: "Skyline Penthouse",
     location: "Hebbal, Bengaluru",
-    price: "₹1.85 Cr",
+    price: "â‚¹1.85 Cr",
     type: "Apartment",
     beds: 3,
     baths: 3,
@@ -121,7 +122,7 @@ const properties: Property[] = [
     id: 6,
     title: "Oakwood Estate",
     location: "Sarjapur, Bengaluru",
-    price: "₹2.10 Cr",
+    price: "â‚¹2.10 Cr",
     type: "Villa",
     beds: 4,
     baths: 4,
@@ -136,7 +137,7 @@ const properties: Property[] = [
     id: 7,
     title: "Ivory Heights",
     location: "Whitefield, Bengaluru",
-    price: "₹78 L",
+    price: "â‚¹78 L",
     type: "Apartment",
     beds: 2,
     baths: 2,
@@ -151,7 +152,7 @@ const properties: Property[] = [
     id: 8,
     title: "Azure Private Villas",
     location: "Devanahalli, Bengaluru",
-    price: "₹2.65 Cr",
+    price: "â‚¹2.65 Cr",
     type: "Villa",
     beds: 4,
     baths: 5,
@@ -166,7 +167,7 @@ const properties: Property[] = [
     id: 9,
     title: "The Grand Avenue",
     location: "Electronic City, Bengaluru",
-    price: "₹88 L",
+    price: "â‚¹88 L",
     type: "Apartment",
     beds: 2,
     baths: 2,
@@ -183,7 +184,7 @@ const localities = [
   {
     name: "Whitefield",
     city: "Bengaluru",
-    price: "₹8,500 / sq.ft.",
+    price: "â‚¹8,500 / sq.ft.",
     change: "+6.8%",
     image:
       "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=700&auto=format&fit=crop",
@@ -191,7 +192,7 @@ const localities = [
   {
     name: "Indiranagar",
     city: "Bengaluru",
-    price: "₹13,200 / sq.ft.",
+    price: "â‚¹13,200 / sq.ft.",
     change: "+4.2%",
     image:
       "https://images.unsplash.com/photo-1511818966892-d7d671e672a2?w=700&auto=format&fit=crop",
@@ -199,7 +200,7 @@ const localities = [
   {
     name: "Sarjapur Road",
     city: "Bengaluru",
-    price: "₹7,900 / sq.ft.",
+    price: "â‚¹7,900 / sq.ft.",
     change: "+8.1%",
     image:
       "https://images.unsplash.com/photo-1518005020951-eccb494ad742?w=700&auto=format&fit=crop",
@@ -224,6 +225,47 @@ function App() {
     useState<Property | null>(null);
   const [portalOpen, setPortalOpen] = useState(false);
   const [notice, setNotice] = useState("");
+  const [enquiryName, setEnquiryName] = useState("");
+const [enquiryEmail, setEnquiryEmail] = useState("");
+const [enquiryPhone, setEnquiryPhone] = useState("");
+const [enquiryMessage, setEnquiryMessage] = useState("");
+const [enquiryLoading, setEnquiryLoading] = useState(false);
+async function handleEnquirySubmit(event: FormEvent<HTMLFormElement>) {
+  event.preventDefault();
+
+  if (!selectedProperty || enquiryLoading) return;
+
+  setEnquiryLoading(true);
+
+  try {
+    await submitPropertyEnquiry({
+      buyerName: enquiryName,
+      buyerEmail: enquiryEmail,
+      buyerPhone: enquiryPhone,
+      message: enquiryMessage,
+      propertyTitle: selectedProperty.title,
+      propertyLocation: selectedProperty.location,
+      propertyPrice: selectedProperty.price,
+    });
+
+    setSelectedProperty(null);
+    setEnquiryName("");
+    setEnquiryEmail("");
+    setEnquiryPhone("");
+    setEnquiryMessage("");
+
+    setNotice("Your enquiry has been successfully sent to the property owner!");
+  } catch (error) {
+    console.error("Enquiry submission failed:", error);
+    setNotice(
+      error instanceof Error
+        ? error.message
+        : "Could not submit your enquiry. Please try again."
+    );
+  } finally {
+    setEnquiryLoading(false);
+  }
+}
 
   const filteredProperties = useMemo(() => {
     const term = searchText.trim().toLowerCase();
@@ -248,21 +290,21 @@ function App() {
 
       let matchesBudget = true;
 
-      if (budget === "Under ₹50 L") {
+      if (budget === "Under â‚¹50 L") {
         matchesBudget = property.priceCr < 0.5;
       }
 
-      if (budget === "₹50 L – ₹1 Cr") {
+      if (budget === "â‚¹50 L â€“ â‚¹1 Cr") {
         matchesBudget =
           property.priceCr >= 0.5 && property.priceCr <= 1;
       }
 
-      if (budget === "₹1 Cr – ₹2 Cr") {
+      if (budget === "â‚¹1 Cr â€“ â‚¹2 Cr") {
         matchesBudget =
           property.priceCr > 1 && property.priceCr <= 2;
       }
 
-      if (budget === "Above ₹2 Cr") {
+      if (budget === "Above â‚¹2 Cr") {
         matchesBudget = property.priceCr > 2;
       }
 
@@ -569,17 +611,17 @@ function App() {
               <span>YOUR BUDGET</span>
 
               <div>
-                <span className="rupee-symbol">₹</span>
+                <span className="rupee-symbol">â‚¹</span>
 
                 <select
                   value={budget}
                   onChange={(event) => setBudget(event.target.value)}
                 >
                   <option>Any budget</option>
-                  <option>Under ₹50 L</option>
-                  <option>₹50 L – ₹1 Cr</option>
-                  <option>₹1 Cr – ₹2 Cr</option>
-                  <option>Above ₹2 Cr</option>
+                  <option>Under â‚¹50 L</option>
+                  <option>â‚¹50 L â€“ â‚¹1 Cr</option>
+                  <option>â‚¹1 Cr â€“ â‚¹2 Cr</option>
+                  <option>Above â‚¹2 Cr</option>
                 </select>
 
                 <ChevronDown size={15} />
@@ -997,7 +1039,7 @@ function App() {
                   setAiPrompt(event.target.value);
                   setAiResult(false);
                 }}
-                placeholder="A 2 BHK near IT parks, under ₹90 lakh, with a gym and good connectivity..."
+                placeholder="A 2 BHK near IT parks, under â‚¹90 lakh, with a gym and good connectivity..."
                 rows={3}
               />
 
@@ -1148,7 +1190,7 @@ function App() {
         </div>
 
         <div className="footer-bottom">
-          <span>© 2026 EstateOS AI. Demonstration experience.</span>
+          <span>Â© 2026 EstateOS AI. Demonstration experience.</span>
           <span>Built for smarter property decisions.</span>
         </div>
       </footer>
@@ -1187,7 +1229,7 @@ function App() {
 
             <div className="estate-modal-body">
               <span className="modal-eyebrow">
-                {selectedProperty.tag} · {selectedProperty.score}/100 illustrative health
+                {selectedProperty.tag} Â· {selectedProperty.score}/100 illustrative health
               </span>
 
               <h2 id="property-modal-title">
@@ -1214,18 +1256,59 @@ function App() {
                 property condition have not been independently verified.
               </p>
 
-              <button
-                className="modal-primary"
-                type="button"
-                onClick={() => {
-                  setSelectedProperty(null);
-                  setNotice(
-                    "Enquiry recorded in this local demo. No message was sent to an owner.",
-                  );
-                }}
-              >
-                Request an enquiry
-              </button>
+              <form
+  className="modal-enquiry-form"
+  onSubmit={handleEnquirySubmit}
+>
+  <h3>Interested in this property?</h3>
+
+  <input
+    type="text"
+    placeholder="Your full name"
+    value={enquiryName}
+    onChange={(event) => setEnquiryName(event.target.value)}
+    minLength={2}
+    maxLength={100}
+    required
+  />
+
+  <input
+    type="email"
+    placeholder="Email address"
+    value={enquiryEmail}
+    onChange={(event) => setEnquiryEmail(event.target.value)}
+    maxLength={254}
+    required
+  />
+
+  <input
+    type="tel"
+    placeholder="Phone number"
+    value={enquiryPhone}
+    onChange={(event) => setEnquiryPhone(event.target.value)}
+    minLength={7}
+    maxLength={25}
+    required
+  />
+
+  <textarea
+    placeholder="Tell the owner what you would like to know..."
+    value={enquiryMessage}
+    onChange={(event) => setEnquiryMessage(event.target.value)}
+    minLength={10}
+    maxLength={2000}
+    rows={4}
+    required
+  />
+
+  <button
+    className="modal-primary"
+    type="submit"
+    disabled={enquiryLoading}
+  >
+    {enquiryLoading ? "Sending enquiry..." : "Send enquiry"}
+  </button>
+</form>
             </div>
           </section>
         </div>
@@ -1250,3 +1333,4 @@ function App() {
 }
 
 export default App;
+

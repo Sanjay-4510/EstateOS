@@ -2357,3 +2357,42 @@ main {
     justify-content: space-between;
   }
 }
+
+/* Property enquiry form */
+.modal-enquiry-form {
+  display: grid;
+  gap: 12px;
+  margin-top: 22px;
+}
+
+.modal-enquiry-form h3 {
+  margin: 0 0 4px;
+  font-size: 18px;
+}
+
+.modal-enquiry-form input,
+.modal-enquiry-form textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 13px 14px;
+  border: 1px solid #dce2e8;
+  border-radius: 9px;
+  background: #fff;
+  color: #172333;
+  font: inherit;
+  outline: none;
+}
+
+.modal-enquiry-form input:focus,
+.modal-enquiry-form textarea:focus {
+  border-color: #2563eb;
+}
+
+.modal-enquiry-form textarea {
+  resize: vertical;
+}
+
+.modal-enquiry-form button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
