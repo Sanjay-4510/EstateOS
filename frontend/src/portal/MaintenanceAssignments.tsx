@@ -1,4 +1,4 @@
-
+﻿
 import { useEffect, useState, type FormEvent } from "react";
 import { supabase } from "../lib/supabase";
 import { UserRound, ClipboardList, RefreshCw } from "lucide-react";
@@ -14,6 +14,7 @@ type Technician = {
   id: string;
   name: string;
   specialization: string;
+  availability: string;
 };
 
 type Assignment = {
@@ -47,6 +48,10 @@ export default function MaintenanceAssignments() {
 
   const [ticketId, setTicketId] = useState("");
   const [technicianId, setTechnicianId] = useState("");
+
+  const availableTechnicians = technicians.filter(
+    (technician) => technician.availability === "Available"
+  );
 
   async function loadData() {
     setLoading(true);
@@ -189,37 +194,42 @@ export default function MaintenanceAssignments() {
 
       if (assignmentError) throw assignmentError;
 
-      // Then update the original maintenance ticket.
-      const { data: updatedTicket, error: ticketError } = await supabase
-        .from("portal_records")
-        .update({ status: ticketStatus })
-        .eq("id", assignment.ticket_id)
-        .select("id")
-        .maybeSingle();
+      // Update the original ticket only when its status needs to change.
+      if (ticketStatus) {
+        const { data: updatedTicket, error: ticketError } = await supabase
+          .from("portal_records")
+          .update({ status: ticketStatus })
+          .eq("id", assignment.ticket_id)
+          .select("id")
+          .maybeSingle();
 
-      if (ticketError || !updatedTicket) {
-        // Roll back the assignment if its ticket could not be updated.
-        const { error: rollbackError } = await supabase
-          .from("maintenance_assignments")
-          .update({
-            status: previousStatus,
-            updated_at: new Date().toISOString(),
-          })
-          .eq("id", id);
+        if (ticketError || !updatedTicket) {
+          const { error: rollbackError } = await supabase
+            .from("maintenance_assignments")
+            .update({
+              status: previousStatus,
+              updated_at: new Date().toISOString(),
+            })
+            .eq("id", id);
 
-        if (rollbackError) {
+          if (rollbackError) {
+            throw new Error(
+              "Ticket update failed, and assignment rollback also failed. Please check both records."
+            );
+          }
+
           throw new Error(
-            "Ticket update failed, and assignment rollback also failed. Please check both records."
+            ticketError?.message ||
+              "The maintenance ticket could not be updated. Check its access permissions."
           );
         }
-
-        throw new Error(
-          ticketError?.message ||
-            "The maintenance ticket could not be updated. Check its access permissions."
-        );
       }
 
-      setMessage(`Assignment and ticket updated to ${ticketStatus}.`);
+      setMessage(
+        ticketStatus
+          ? `Assignment and ticket updated to ${ticketStatus}.`
+          : "Assignment status updated."
+      );
       await loadData();
     } catch (err) {
       setError(
@@ -301,7 +311,7 @@ export default function MaintenanceAssignments() {
               <option value="">Choose a ticket</option>
               {availableTickets.map((ticket) => (
                 <option key={ticket.id} value={ticket.id}>
-                  {ticket.title} — {ticket.status}
+                  {ticket.title} â€” {ticket.status}
                 </option>
               ))}
             </select>
@@ -315,9 +325,9 @@ export default function MaintenanceAssignments() {
               onChange={(e) => setTechnicianId(e.target.value)}
             >
               <option value="">Choose a technician</option>
-              {technicians.map((technician) => (
+              {availableTechnicians.map((technician) => (
                 <option key={technician.id} value={technician.id}>
-                  {technician.name} — {technician.specialization}
+                  {technician.name} â€” {technician.specialization}
                 </option>
               ))}
             </select>
@@ -329,7 +339,7 @@ export default function MaintenanceAssignments() {
               saving ||
               loading ||
               availableTickets.length === 0 ||
-              technicians.length === 0
+              availableTechnicians.length === 0
             }
           >
             {saving ? "Assigning..." : "Assign technician"}
@@ -342,7 +352,7 @@ export default function MaintenanceAssignments() {
           </p>
         )}
 
-        {technicians.length === 0 && (
+        {availableTechnicians.length === 0 && (
           <p className="mx-hint">
             Add technicians in Technician Directory first.
           </p>
@@ -381,7 +391,7 @@ export default function MaintenanceAssignments() {
                     <tr key={assignment.id}>
                       <td>{ticket?.title || "Ticket record"}</td>
                       <td>{technician?.name || "Technician record"}</td>
-                      <td>{technician?.specialization || "—"}</td>
+                      <td>{technician?.specialization || "â€”"}</td>
                       <td>
                         <select
                           value={assignment.status}
@@ -407,3 +417,4 @@ export default function MaintenanceAssignments() {
     </main>
   );
 }
+
