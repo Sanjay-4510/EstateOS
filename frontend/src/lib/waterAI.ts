@@ -1,6 +1,6 @@
 import { supabase } from "./supabase";
 
-export const WATER_AI_API = "http://127.0.0.1:8000";
+export const WATER_AI_API = "https://estateos-kfz4.onrender.com";
 
 export interface WaterPredictionInput {
   apartment_id: string;

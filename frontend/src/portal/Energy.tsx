@@ -204,7 +204,7 @@ export default function Energy() {
       const currentUsage = monthlyUnits;
 
       const response = await fetch(
-        "http://127.0.0.1:8000/energy/analyze",
+        "https://estateos-kfz4.onrender.com/energy/analyze",
         {
           method: "POST",
           headers: {

@@ -1,5 +1,5 @@
 
-const AI_API_URL = "http://127.0.0.1:8000";
+const AI_API_URL = "https://estateos-kfz4.onrender.com";
 
 export interface WaterSensorReading {
   apartment_id: string;

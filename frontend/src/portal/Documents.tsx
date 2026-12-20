@@ -58,7 +58,7 @@ type Props = {
 };
 
 const BUCKET = "community-documents";
-const AI_API = "http://127.0.0.1:8000";
+const AI_API = "https://estateos-kfz4.onrender.com";
 
 const categories = [
   "General",
