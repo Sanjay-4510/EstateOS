@@ -3003,6 +3003,12 @@ export default function Portal({ onExit }: PortalProps) {
 
             <h2>{detail.title}</h2>
             <p className="estate-detail-subtitle">{detail.subtitle}</p>
+            {role === "owner" && page === "Enquiries" && detail.category === "Enquiry" && (
+  <div className="estate-detail-description">
+    <strong>Buyer contact details</strong>
+    <p>{detail.subtitle || "No contact details provided."}</p>
+  </div>
+)}
 
             <div className="estate-detail-meta">
               <span className={`estate-status ${statusClass(detail.status)}`}>
@@ -3033,27 +3039,56 @@ export default function Portal({ onExit }: PortalProps) {
                 })
               }
             >
-              {[
-                "New",
-                "Active",
-                "Paid",
-                "Pending",
-                "In Progress",
-                "Resolved",
-                "Attention",
-                "Occupied",
-                "Vacant",
-                "Available",
-                "Temporarily unavailable",
-                "Under maintenance",
-              ].map((status) => (
-                <option key={status} value={status}>
-                  {status}
-                </option>
-              ))}
+              {(
+  role === "owner" && page === "Enquiries" && detail.category === "Enquiry"
+    ? ["New", "Contacted", "Interested", "Closed", "Rejected"]
+    : [
+        "New",
+        "Active",
+        "Paid",
+        "Pending",
+        "In Progress",
+        "Resolved",
+        "Attention",
+        "Occupied",
+        "Vacant",
+        "Available",
+        "Temporarily unavailable",
+        "Under maintenance",
+      ]
+).map((status) => (
+  <option key={status} value={status}>
+    {status}
+  </option>
+))}
             </select>
 
             <div className="estate-detail-actions">
+              {role === "owner" && page === "Enquiries" && detail.category === "Enquiry" && (
+  <>
+    <button
+      type="button"
+      className="estate-edit-button"
+      disabled={detail.status !== "New"}
+      onClick={() =>
+        updateRecord({ ...detail, status: "Contacted" })
+      }
+    >
+      Accept
+    </button>
+
+    <button
+      type="button"
+      className="estate-delete-button"
+      disabled={detail.status !== "New"}
+      onClick={() =>
+        updateRecord({ ...detail, status: "Rejected" })
+      }
+    >
+      Reject
+    </button>
+  </>
+)}
               {getAddConfig(role, page)?.category === detail.category && (
                 <button
                   className="estate-edit-button"
